@@ -42,6 +42,7 @@ Then open **http://localhost:8000/**
 - Cases and BLS links: `career_cases.js`
 - Speed, lives, points, time limit: `CONFIG` at the top of `career.js`
 - Facts, Job Bot voice, and safety rules: `server/job-bot.js`
+- Job Bot mascot on the asking step: `mascot.png`
 - Home-page text: `index.html`
 
 ## Maybe Later

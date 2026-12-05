@@ -1,6 +1,7 @@
 /* ============================================================
    WHO.DLE V1 - Career Shift
-   Simple shapes only. No images, no copyrighted characters.
+   Game cards use simple shapes. The Job Bot mascot on the
+   briefing screen is the project's own art (mascot.png).
    ============================================================ */
 
 :root {
@@ -262,6 +263,54 @@ h2 {
 .text-btn:hover { color: var(--amber); }
 
 /* Step 1 --------------------------------------------------------- */
+.mascot-row {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 3vw, 22px);
+    margin: 6px 0 14px;
+}
+
+.mascot-card {
+    position: relative;
+    flex: 0 0 auto;
+    width: clamp(96px, 19vw, 156px);
+    padding: 6px;
+    background: #ffffff;
+    border: 2px solid var(--amber-dim);
+    border-radius: 4px;
+    box-shadow:
+        0 0 22px rgba(255, 176, 0, 0.20),
+        0 6px 0 rgba(0, 0, 0, 0.32);
+    transform: rotate(-1.5deg);
+    overflow: hidden;
+}
+
+.mascot-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 2px;
+}
+
+.mascot-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.16) 3px,
+        rgba(0, 0, 0, 0.16) 4px
+    );
+    opacity: 0.35;
+}
+
+.mascot-say { min-width: 0; }
+.mascot-say h2 { margin-bottom: 6px; }
+.mascot-say .lead { margin-bottom: 0; }
+
 .field-label {
     display: block;
     margin: 20px 0 6px;
@@ -672,6 +721,9 @@ h2 {
     .topbar-right { gap: 8px; }
     #operators { display: none; }
     .how li { font-size: 17px; }
+    .mascot-row { gap: 12px; margin-top: 2px; }
+    .mascot-card { width: 84px; padding: 4px; }
+    .mascot-say .lead { font-size: 18px; }
     .clues > div { grid-template-columns: 88px 1fr; }
     .options { grid-template-columns: 1fr; }
     .option { min-height: 60px; }

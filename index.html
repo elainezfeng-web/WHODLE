@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WHODLE</title>
+    <title>WHO.DLE — Career Shift</title>
+    <meta name="description" content="Match real anonymized LinkedIn profiles to jobs in about one minute, then get a short, sourced career read from Job Bot.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tiny5&family=VT323&display=swap" rel="stylesheet">
@@ -150,14 +151,41 @@
             transform-style: preserve-3d;
         }
 
-        /* amber "security monitor" tint on the ID photos */
-        .face-card img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
+        /* simple colored shapes - no photos, no art */
+        .face-card {
+            display: grid;
+            place-items: center;
+        }
+
+        .id-shape {
             display: block;
-            filter: grayscale(1) sepia(1) saturate(2.6) brightness(0.95) contrast(1.1);
-            opacity: 0.9;
+            filter: drop-shadow(0 0 14px currentColor);
+        }
+
+        .id-circle {
+            width: 46%;
+            aspect-ratio: 1 / 1;
+            border-radius: 50%;
+            background: #5bc0ff;
+            color: #5bc0ff;
+        }
+
+        .id-square {
+            width: 44%;
+            aspect-ratio: 1 / 1;
+            background: #4dff88;
+            color: #4dff88;
+            transform: rotate(6deg);
+        }
+
+        .id-triangle {
+            width: 0;
+            height: 0;
+            border-left: 34px solid transparent;
+            border-right: 34px solid transparent;
+            border-bottom: 58px solid #ffb000;
+            color: #ffb000;
+            background: transparent;
         }
 
         .face-card::after {
@@ -236,6 +264,22 @@
             color: #5a3a00;
         }
 
+        .landing-classic {
+            margin: 0 0 18px;
+            font-size: 17px;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+
+        .landing-classic a {
+            color: #8292a8;
+            text-decoration: none;
+        }
+
+        .landing-classic a:hover {
+            color: #ffb000;
+        }
+
         .landing-foot {
             font-size: 16px;
             letter-spacing: 2px;
@@ -298,25 +342,20 @@
 <body>
     <div class="landing-container">
         <div class="landing-top">
-            <p class="landing-cam">CAM 01 — NIGHT SHIFT</p>
-            <h1 class="landing-title">WH<span class="landing-logo-o">🔍</span>DLE</h1>
+            <p class="landing-cam">CAM 02 — CAREER LAB</p>
+            <h1 class="landing-title">WH<span class="landing-logo-o">.</span>DLE</h1>
             <p class="landing-date" id="landingDate"></p>
             <p class="landing-counter" id="visitorCount" data-visitor-count="OPERATORS ON FILE" hidden></p>
-            <p class="landing-instructions">A new case every day. Five profiles, five missing workplaces — pick what they did before. Faster guesses, better rank.</p>
-            <div class="faces-container">
-                <div class="face-card">
-                    <img src="face1.png" alt="Mystery person 1">
-                </div>
-                <div class="face-card">
-                    <img src="face2.png" alt="Mystery person 2">
-                </div>
-                <div class="face-card">
-                    <img src="face3.png" alt="Mystery person 3">
-                </div>
+            <p class="landing-instructions">Real anonymized LinkedIn profiles. Match three to their jobs in about one minute, then get a short, sourced career read from Job Bot.</p>
+            <div class="faces-container" aria-hidden="true">
+                <div class="face-card"><span class="id-shape id-circle"></span></div>
+                <div class="face-card"><span class="id-shape id-square"></span></div>
+                <div class="face-card"><span class="id-shape id-triangle"></span></div>
             </div>
         </div>
-        <a href="game.html" class="play-button">PLAY</a>
-        <p class="landing-foot">WHODLE OS v1.0 · 5 QUESTIONS PER SHIFT</p>
+        <a href="career.html" class="play-button">PLAY</a>
+        <p class="landing-classic"><a href="game.html">Classic mode: 3D night shift →</a></p>
+        <p class="landing-foot">WHODLE OS v1.0 · CAREER SHIFT · ONE LEVEL</p>
     </div>
     <script>
         const landingDateEl = document.getElementById('landingDate');

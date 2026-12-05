@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070b12">
+    <meta name="description" content="WHO.DLE Career Shift: match real anonymized LinkedIn profiles to jobs in about one minute, then get a short, sourced career read from Job Bot.">
+    <title>WHO.DLE — Career Shift</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tiny5&family=VT323&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="career.css?v=2">
+</head>
+<body>
+    <div class="crt-scanlines" aria-hidden="true"></div>
+    <div class="crt-vignette" aria-hidden="true"></div>
+
+    <div class="shell">
+        <header class="topbar">
+            <span class="cam">CAM 02 — CAREER LAB</span>
+            <span class="topbar-right">
+                <span id="operators" data-visitor-count="OPERATORS ON FILE" hidden></span>
+                <span id="clock">--:--</span>
+            </span>
+        </header>
+
+        <main class="screen-wrap" id="screenWrap">
+            <!-- START ------------------------------------------------------>
+            <section class="screen is-active" id="screenStart" aria-labelledby="startTitle">
+                <p class="kicker">WHO.DLE // CAREER SHIFT</p>
+                <h1 class="logo" id="startTitle">WHO<span class="logo-dot">.</span>DLE</h1>
+                <p class="tagline">Real LinkedIn profiles. One minute. One job match at a time.</p>
+
+                <div class="shape-row" aria-hidden="true">
+                    <span class="shape shape-circle"></span>
+                    <span class="shape shape-square"></span>
+                    <span class="shape shape-triangle"></span>
+                    <span class="shape shape-diamond"></span>
+                </div>
+
+                <ul class="how">
+                    <li><b>1</b><span>Tell Job Bot what you're curious about.</span></li>
+                    <li><b>2</b><span>Match 3 anonymized profiles to their jobs.</span></li>
+                    <li><b>3</b><span>Get a short career read from Job Bot.</span></li>
+                </ul>
+
+                <div class="safety-strip">
+                    <strong>PRIVACY:</strong> No account. No name or address. Don't type anything private.
+                </div>
+
+                <button class="big-btn" id="startBtn" type="button">START SHIFT</button>
+                <p class="tiny">Keyboard: 1–4 to answer · Enter to continue · Tap works too</p>
+                <p class="tiny dim">Every fact comes from a checked BLS record. The AI says “I don't know” when it doesn't have a source.</p>
+            </section>
+
+            <!-- STEP 1: QUESTIONS ABOUT THEIR JOB --------------------------->
+            <section class="screen" id="screenBrief" aria-labelledby="briefTitle">
+                <p class="kicker">STEP 1 OF 3 // JOB BOT BRIEFING</p>
+                <h2 id="briefTitle">What should Job Bot know?</h2>
+                <p class="lead">This is the only part that shapes your advice. It is optional and it is not saved with your name.</p>
+
+                <label class="field-label" for="curiousInput">What job are you curious about? <span>(optional)</span></label>
+                <input id="curiousInput" class="text-input" type="text" maxlength="60" autocomplete="off" placeholder="e.g., nurse, game designer, electrician">
+                <p class="privacy">Don't type your address, phone number, ID numbers, or anything private.</p>
+
+                <p class="field-label">What do you like doing? <span>Pick up to 2.</span></p>
+                <div class="chips" id="interestChips" role="group" aria-label="Interests">
+                    <button class="chip" type="button" data-interest="building things">Building things</button>
+                    <button class="chip" type="button" data-interest="helping people">Helping people</button>
+                    <button class="chip" type="button" data-interest="computers and tech">Computers &amp; tech</button>
+                    <button class="chip" type="button" data-interest="drawing and design">Drawing &amp; design</button>
+                    <button class="chip" type="button" data-interest="being outdoors">Being outdoors</button>
+                    <button class="chip" type="button" data-interest="leading a team">Leading a team</button>
+                    <button class="chip" type="button" data-interest="solving puzzles">Solving puzzles</button>
+                    <button class="chip" type="button" data-interest="writing and speaking">Writing &amp; speaking</button>
+                </div>
+
+                <button class="big-btn" id="briefBtn" type="button">START THE SHIFT</button>
+                <button class="text-btn" id="briefBackBtn" type="button">← back</button>
+            </section>
+
+            <!-- STEP 2: THE GAME ------------------------------------------->
+            <section class="screen" id="screenGame" aria-labelledby="gameTitle">
+                <div class="hud">
+                    <span>SCORE <b id="score">0</b></span>
+                    <span>LIVES <b id="lives" class="hearts">♥♥♥</b></span>
+                    <span>CASE <b id="caseNum">1</b>/<b id="caseTotal">3</b></span>
+                </div>
+
+                <div class="timer" aria-hidden="true"><div class="timer-bar" id="timerBar"></div></div>
+
+                <article class="case-card">
+                    <div class="case-head">
+                        <span id="caseTag">CASE 01 · LINKEDIN RECORD</span>
+                        <span class="case-clock" id="caseClock">20s</span>
+                    </div>
+                    <div class="profile-line">
+                        <div class="avatar-shape" id="avatarShape" aria-hidden="true">AN</div>
+                        <div>
+                            <h2 id="gameTitle"><span id="initials">AN</span> <span class="anon">· anonymized</span></h2>
+                            <p class="location" id="location">Greater Seattle Area</p>
+                        </div>
+                    </div>
+                    <dl class="clues">
+                        <div><dt>EMPLOYER</dt><dd id="employer">Google</dd></div>
+                        <div><dt>SKILLS</dt><dd id="skills">Python · Public Speaking</dd></div>
+                        <div><dt>EDUCATION</dt><dd id="education">Bachelor's in Computer Science</dd></div>
+                        <div><dt>CAREER</dt><dd id="career">3 roles · 2020–present</dd></div>
+                    </dl>
+                </article>
+
+                <p class="question">Which job matches this profile?</p>
+                <div class="options" id="options"></div>
+                <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+                <p class="tiny dim">Keyboard: press 1, 2, 3, or 4.</p>
+            </section>
+
+            <!-- STEP 3: SUMMARY + JOB BOT ---------------------------------->
+            <section class="screen" id="screenSummary" aria-labelledby="summaryTitle">
+                <p class="kicker">STEP 3 OF 3 // SHIFT REPORT</p>
+                <h2 id="summaryTitle">Shift complete</h2>
+                <div class="score-big"><span id="finalScore">0</span><small>POINTS</small></div>
+                <p class="end-line" id="endLine"></p>
+
+                <div class="breakdown" id="roundBreakdown"></div>
+
+                <div class="bot-card">
+                    <div class="bot-head">
+                        <span class="bot-dot" aria-hidden="true"></span>
+                        <div><b>JOB BOT</b><span>career coach · short answers only</span></div>
+                    </div>
+                    <div class="bot-messages" id="botMessages" role="log" aria-live="polite"></div>
+                    <p class="thinking" id="thinking" hidden>Thinking… <span>shift paused</span></p>
+
+                    <div class="ask-row">
+                        <label class="sr-only" for="askInput">Ask Job Bot a question</label>
+                        <input id="askInput" class="text-input" type="text" maxlength="280" autocomplete="off" placeholder="Ask Job Bot about a job…">
+                        <button class="small-btn" id="askBtn" type="button">ASK</button>
+                    </div>
+                    <p class="privacy">Don't type your address, phone number, ID numbers, or anything private.</p>
+
+                    <div class="suggested" id="suggested">
+                        <button type="button" data-q="What does a software engineer actually do all day?">What does a software engineer do?</button>
+                        <button type="button" data-q="What should I study in high school for these jobs?">What should I study?</button>
+                        <button type="button" data-q="Which of these jobs is growing the fastest?">Which job is growing fastest?</button>
+                    </div>
+                </div>
+
+                <div class="sources" id="sources"></div>
+
+                <button class="big-btn" id="againBtn" type="button">PLAY AGAIN</button>
+                <p class="tiny dim">Job Bot uses only the checks in the BLS records linked above. No source? It says so.</p>
+            </section>
+
+            <!-- CRISIS SUPPORT --------------------------------------------->
+            <section class="screen crisis" id="screenCrisis" aria-labelledby="crisisTitle">
+                <p class="kicker">CAREER TALK PAUSED</p>
+                <h2 id="crisisTitle">You matter more than this game.</h2>
+                <p class="lead">I'm really glad you told me. You don't have to handle this alone.</p>
+                <p class="crisis-strong">Please tell a trusted adult right now — a parent, teacher, or school counselor.</p>
+                <div class="crisis-links">
+                    <a href="https://988lifeline.org" target="_blank" rel="noopener noreferrer">988lifeline.org</a>
+                    <a href="https://www.stopbullying.gov" target="_blank" rel="noopener noreferrer">stopbullying.gov</a>
+                </div>
+                <p>If you might hurt yourself, call or text <b>988</b>. If someone is hurting you, call <b>911</b>.</p>
+                <button class="big-btn" id="crisisBackBtn" type="button">I'm safe — back to the report</button>
+                <p class="tiny dim">This is not a crisis service. A trusted adult and 988 can help right now.</p>
+            </section>
+
+            <noscript><p class="noscript">WHO.DLE needs JavaScript for the game and Job Bot. Please turn it on.</p></noscript>
+        </main>
+
+        <footer class="foot">
+            <span>WHO.DLE V1 · CAREER SHIFT · ONE LEVEL</span>
+            <span><a href="index.html">home</a> · <a href="game.html">classic mode</a></span>
+        </footer>
+    </div>
+
+    <div class="pause-banner" id="pauseBanner" hidden aria-live="assertive">THINKING… — SHIFT PAUSED</div>
+
+    <script src="career_cases.js?v=1"></script>
+    <script src="career.js?v=2"></script>
+    <script type="module" src="counter.js?v=3"></script>
+</body>
+</html>

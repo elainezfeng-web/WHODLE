@@ -4,10 +4,12 @@
 
    GET/POST /api/key-test
 
+   Add ?models=1 to also list the model IDs the key can access.
+
    Calls getKey(), then checks the key against OpenAI's /v1/models
-   endpoint. Returns ONLY status flags - never the key or token.
-   If OpenAI rejects the key, refreshes once via invalidateKey()
-   and retries, then stops (no loop).
+   endpoint. Returns ONLY status flags and model IDs - never the key
+   or token. If OpenAI rejects the key, refreshes once via
+   invalidateKey() and retries, then stops (no loop).
 
    Safe to leave deployed; delete this file when you're done testing.
    ============================================================ */
@@ -22,11 +24,21 @@ async function checkOpenAI(key) {
             headers: { Authorization: `Bearer ${key}` },
             signal: AbortSignal.timeout ? AbortSignal.timeout(10_000) : undefined
         });
-        // Drain the body but never log it or the key.
-        await response.arrayBuffer();
-        return response.status;
+        // Read only the model ids; never log the body or the key.
+        let models = [];
+        if (response.ok) {
+            try {
+                const body = await response.json();
+                models = Array.isArray(body.data)
+                    ? body.data.map((m) => m && m.id).filter(Boolean)
+                    : [];
+            } catch { /* no usable body - keep the status */ }
+        } else {
+            await response.arrayBuffer();
+        }
+        return { status: response.status, models };
     } catch {
-        return 0; // network failure
+        return { status: 0, models: [] }; // network failure
     }
 }
 
@@ -38,16 +50,16 @@ module.exports = async (req, res) => {
 
     try {
         let key = await getKey();
-        let status = await checkOpenAI(key);
+        let check = await checkOpenAI(key);
 
-        if (status === 401) {
+        if (check.status === 401) {
             // OpenAI says the key is stale/invalid. One refresh, no retry loop.
             invalidateKey();
             key = await getKey();
-            status = await checkOpenAI(key);
+            check = await checkOpenAI(key);
         }
 
-        if (status === 0) {
+        if (check.status === 0) {
             return res.status(502).json({
                 ok: false,
                 error: 'The AI provider could not be reached.',
@@ -55,21 +67,26 @@ module.exports = async (req, res) => {
             });
         }
 
-        if (status !== 200) {
+        if (check.status !== 200) {
             return res.status(502).json({
                 ok: false,
                 error: 'The AI key was rejected by the AI provider.',
-                providerStatus: status
+                providerStatus: check.status
             });
         }
 
-        // Status only. No key, no token, no provider response body.
-        return res.status(200).json({
+        // Status (and optionally model ids). No key, no token, no raw body.
+        const payload = {
             ok: true,
             keygen: 'ok',
             openai: 'ok',
             providerStatus: 200
-        });
+        };
+        if (req.query && req.query.models === '1') {
+            payload.modelCount = check.models.length;
+            payload.models = check.models;
+        }
+        return res.status(200).json(payload);
     } catch (err) {
         // error.message -> visitor, error.fix -> server log. No retry.
         sendKeyError(res, err);

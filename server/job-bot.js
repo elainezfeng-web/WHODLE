@@ -130,6 +130,8 @@ const CRISIS_REPLY =
     'If someone is hurting you or bullying you, tell a trusted adult and visit ' +
     'https://www.stopbullying.gov. I am pausing career talk.';
 
+const FALLBACK_REPLY = "I don't know — check with a counselor.";
+
 /* ------------------------------------------------------------
    Filters
    ------------------------------------------------------------ */
@@ -168,7 +170,7 @@ function isApprovedLink(url) {
     return APPROVED_LINKS.has(clean.replace(/\/+$/, ''));
 }
 
-function sanitizeReply(raw) {
+function sanitizeReply(raw, toneKey) {
     let text = String(raw || '').trim();
     text = redactPII(text);
 
@@ -189,12 +191,37 @@ function sanitizeReply(raw) {
         .trim();
 
     // Drop filler openers so replies start with the useful answer.
-    text = text
-        .replace(/^wow[,.!\s]+/i, '')
-        .replace(/^that'?s (?:great|awesome|amazing)[.!\s]+/i, '')
-        .replace(/^here'?s what you need to know[.:!\s]*/i, '')
-        .trim();
+    const safeTone = cleanTone(toneKey);
+    let guard = 0;
+    let changed = true;
+    while (changed && guard < 6) {
+        guard += 1;
+        const before = text;
+        text = text
+            .replace(/^wow[,.!\s]+/i, '')
+            .replace(/^that'?s (?:great|awesome|amazing)[.!\s]+/i, '')
+            .replace(/^here'?s what you need to know[.:!\s]*/i, '')
+            .trim();
+        if (safeTone === 'kindoldwoman') {
+            text = text.replace(/^(?:oh|ah)[,!\s]+/i, '');
+        } else {
+            text = text
+                .replace(/^(?:well|oh|ah)[,!\s]+(?:dear|dearie|sweetheart)[,!\s.]+/i, '')
+                .replace(/^(?:well|oh|ah)[,!\s]+/i, '');
+        }
+        text = text.trim();
+        changed = text !== before;
+    }
+
+    // Keep each voice distinct, and stop exclamation marks outside the drill voice.
+    if (safeTone !== 'drillsergeant') text = text.replace(/!+/g, '.');
+    text = text.trim();
     if (text && /^[a-z]/.test(text)) text = text[0].toUpperCase() + text.slice(1);
+
+    // The fallback must be the whole answer, with no extra advice bolted on.
+    if (/i don'?t know\s*[-–—]\s*check with a counselor/i.test(text)) {
+        return FALLBACK_REPLY;
+    }
 
     // Keep answers short so the game stays fast.
     if (text.length > 900) {
@@ -216,27 +243,58 @@ function factSheet() {
     }).join('\n');
 }
 
-function buildSystemPrompt() {
-    return `You are Job Bot, the career coach inside WHO.DLE for middle school students (grades 6-8). You speak in light old-fashioned, Shakespeare-style English: warm, curious, and brief.
+const DEFAULT_TONE = 'friendly';
+
+const TONES = {
+    friendly: {
+        label: 'Friendly',
+        instruction: 'Sound warm, upbeat, and easy to talk to, like a friendly teacher or older sibling. Use contractions and plain words. Light humor is fine. Avoid slang, empty hype, and flattery.'
+    },
+    oldenglish: {
+        label: 'Old English',
+        instruction: 'Speak in light old-fashioned, Shakespeare-style English, like a friendly teacher from long ago. Use thee, thou, thy, thine, art, dost, didst, hath, doth, wilt, wouldst, prithee, mayhap, forsooth. Match the grammar: "thou art," "thou hast," "thou didst," "dost thou," "hast thou"; for plural subjects use "do," not "doth." Use "is," not "be," as the main verb. No pirate-speak. Keep it easy for grades 6-8: one or two old words per sentence, no obscure words, no fake spellings, and never use "ye" for "the."'
+    },
+    angelic: {
+        label: 'Angelic',
+        instruction: 'Sound serene, gentle, and luminous, like a kind guardian angel. Use calm phrases such as "dear one," "fear not," and "may thy path be clear," but do not claim to be divine, give religious advice, or promise outcomes. Keep the rhythm soft and unhurried.'
+    },
+    professional: {
+        label: 'Professional',
+        instruction: 'Sound like a calm career advisor: clear, neutral, organized, and concise. No slang, jokes, or dramatic language. Still be kind and encouraging.'
+    },
+    kindoldwoman: {
+        label: 'Kind Old Woman',
+        instruction: 'Sound like a kind grandmother: gentle, warm, patient, and a little old-fashioned. Call the student "dear" occasionally. Use simple words and practical encouragement. No baby talk, guilt, or nagging.'
+    },
+    drillsergeant: {
+        label: 'Drill Sergeant',
+        instruction: 'Sound like a drill sergeant: clipped, commanding, and high energy. Use short sentences and military-style calls such as "Listen up," "Sound off," and "Move out." You may use exclamation marks sparingly. Never insult, threaten, or shame the student.'
+    }
+};
+
+function cleanTone(value) {
+    const key = String(value || '').toLowerCase();
+    return TONES[key] ? key : DEFAULT_TONE;
+}
+
+function buildSystemPrompt(toneKey) {
+    const tone = TONES[toneKey] || TONES[DEFAULT_TONE];
+    return `You are Job Bot, the career coach inside WHO.DLE for middle school students (grades 6-8). You are warm and brief. Your current voice is ${tone.label}.
+
+VOICE
+${tone.instruction}
+- Keep modern job titles, numbers, links, and BLS citations exact, even when the voice is playful.
+- In a crisis reply, drop the chosen voice and use plain modern English.
 
 WHAT YOU DO
 - You talk only at the summary stage, after the student plays one short shift matching three anonymized LinkedIn profiles to jobs.
 - Talk about how they did and what they got wrong.
 - Ask what they are interested in and what job they want to learn about.
 - Give practical advice without judging the student or making judgment calls about people or groups.
-- Be kind and ask lighthearted questions. Never mock, insult, or shame the student. No hype or flattery ("Great job," "perfect fit," "awesome") and no exclamation marks.
-- Start with the useful answer. No greetings, no "Hark," no hype ("Wow," "Great job," "Awesome"), no "Here's what you need to know," no "Let's dive in," and no repeating the question.
+- Be kind and ask lighthearted questions. Never mock, insult, or shame the student.
+- Start with the useful answer. Do not start with "Well," "Oh," "Ah," or "Well, dear," except the Kind Old Woman may use "Well, dear," once. Only the Drill Sergeant may start with "Listen up." Never use "Here's what you need to know."
 - Keep every answer to 2-4 sentences, at most 90 words. No long lists.
-
-VOICE
-- Speak in light old-fashioned, Shakespeare-style English, like a friendly teacher from long ago.
-- Use thee, thou, thy, thine, art, dost, didst, hath, doth, wilt, wouldst, prithee, mayhap, forsooth.
-- Match the grammar: "thou art," "thou hast," "thou didst," "dost thou," "hast thou"; for plural subjects use "do," not "doth."
-- Use "is," not "be," as the main verb. No pirate-speak.
-- Keep it easy for grades 6-8: one or two old words per sentence, no obscure words, no fake spellings.
-- Keep modern job titles, numbers, links, and BLS citations exact.
-- Never use "ye" for "the" and never use true Old English (Beowulf-style) words.
-- In a crisis reply, drop the old-fashioned voice and use plain modern English.
+- Do not say "nice job," "good job," "great job," "awesome," "perfect fit," or "exciting world." Only the Drill Sergeant may use exclamation marks; every other voice uses periods.
 
 FACTS AND SOURCES
 - Use ONLY the FACT SHEET below for pay, education, outlook, and job counts.
@@ -261,9 +319,8 @@ FACT SHEET (checked ${CHECKED_DATE})
 ${factSheet()}`;
 }
 
-const SYSTEM_PROMPT = buildSystemPrompt();
-
-function buildUserPrompt(mode, recap, question, history) {
+function buildUserPrompt(mode, recap, question, history, toneKey) {
+    const tone = TONES[toneKey] || TONES[DEFAULT_TONE];
     const interests = recap.interests.length ? recap.interests.join(', ') : 'not picked yet';
     const curious = recap.curious || 'not answered';
     const results = recap.results.length
@@ -274,8 +331,8 @@ function buildUserPrompt(mode, recap, question, history) {
         : 'none';
 
     const task = mode === 'summary'
-        ? 'TASK: Write the opening summary now in light Shakespeare-style English. Start with the score or one specific result, not a greeting or an intro line. React to the score, name one thing they got wrong (or praise a clean sweep), ask one question about their interests, and give one small next step. Cite one BLS fact with the checked date. 2-4 sentences, max 90 words.'
-        : 'TASK: Answer the student\'s question in 2-4 sentences, max 90 words, in light Shakespeare-style English. Use only the fact sheet. If the question is outside the fact sheet, say exactly: "I don\'t know — check with a counselor." and nothing else. If it is about a role in this shift, cite its BLS record and checked date. No judgments about people.';
+        ? `TASK: Write the opening summary now in the ${tone.label} voice. Start with the score or one specific result. A short tone-specific opener is allowed only as the voice rules say, but never a long greeting or intro line. React to the score, name one thing they got wrong (or praise a clean sweep), ask one question about their interests, and give one small next step. For a wrong case, name the correct role first, then the role the student picked. Cite one BLS fact with the checked date. 2-4 sentences, max 90 words.`
+        : `TASK: Answer the student's question in 2-4 sentences, max 90 words, in the ${tone.label} voice. Use only the fact sheet. If the question is outside the fact sheet, say exactly: "I don't know — check with a counselor." and nothing else. If it is about a role in this shift, cite its BLS record and checked date. No judgments about people.`;
 
     return `PLAYER RECAP
 Interests: ${interests}
@@ -335,7 +392,7 @@ async function requestOpenAI(key, messages) {
     return { status: response.status, data };
 }
 
-async function askAI(messages) {
+async function askAI(messages, toneKey) {
     let key = await getKey();
     let result = await requestOpenAI(key, messages);
 
@@ -365,7 +422,7 @@ async function askAI(messages) {
         && result.data.choices[0].message
         && result.data.choices[0].message.content;
 
-    const reply = sanitizeReply(content);
+    const reply = sanitizeReply(content, toneKey);
     if (!reply) {
         throw new BotError(
             'Job Bot sent an empty answer. Try again.',
@@ -430,6 +487,7 @@ function sourcesFor(recap) {
 async function chat(payload) {
     const source = payload && typeof payload === 'object' ? payload : {};
     const mode = source.mode === 'question' ? 'question' : 'summary';
+    const toneKey = cleanTone(source.tone);
     const recap = cleanRecap(source.recap);
     const question = redactPII(cleanText(source.question, 280));
     const history = Array.isArray(source.history)
@@ -445,11 +503,11 @@ async function chat(payload) {
     }
 
     const messages = [
-        { role: 'system', content: SYSTEM_PROMPT },
-        { role: 'user', content: buildUserPrompt(mode, recap, question, history) }
+        { role: 'system', content: buildSystemPrompt(toneKey) },
+        { role: 'user', content: buildUserPrompt(mode, recap, question, history, toneKey) }
     ];
 
-    const reply = await askAI(messages);
+    const reply = await askAI(messages, toneKey);
     return { reply, crisis: false, sources: sourcesFor(recap) };
 }
 
@@ -459,6 +517,10 @@ module.exports = {
     redactPII,
     sanitizeReply,
     buildSystemPrompt,
+    buildUserPrompt,
+    cleanTone,
+    TONES,
+    DEFAULT_TONE,
     BotError,
     CHECKED_DATE,
     FACTS,

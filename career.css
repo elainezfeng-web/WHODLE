@@ -135,6 +135,42 @@ h2 {
 }
 .safety-strip strong { color: var(--pink); letter-spacing: 1px; }
 
+.tone-picker {
+    max-width: 660px;
+    margin: 14px auto 0;
+    text-align: center;
+}
+.tone-title {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--green);
+    font-size: 14px;
+    letter-spacing: 2px;
+}
+.tone-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+}
+.tone-btn {
+    padding: 5px 9px;
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 14px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.tone-btn:hover { border-color: var(--amber); color: var(--amber); }
+.tone-btn.is-on {
+    background: var(--amber);
+    border-color: var(--amber);
+    color: #0a0c07;
+}
+.tone-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
 /* Start screen --------------------------------------------------- */
 .logo {
     margin: 0;
@@ -267,6 +303,18 @@ h2 {
 @keyframes mascotBob {
     0%, 100% { transform: rotate(-1.5deg) translateY(0); }
     50% { transform: rotate(-1deg) translateY(-4px); }
+}
+
+.mascot-card.is-talking { animation: mascotTalk 0.3s ease-in-out infinite; }
+
+@keyframes mascotTalk {
+    0%, 100% { transform: rotate(-2deg) translateY(0) scale(1); }
+    50% { transform: rotate(2deg) translateY(-3px) scale(1.03); }
+}
+
+@keyframes botTalk {
+    0%, 100% { transform: rotate(-3deg) translateY(0) scale(1); }
+    50% { transform: rotate(3deg) translateY(-2px) scale(1.08); }
 }
 
 .mascot-say { min-width: 0; }
@@ -546,13 +594,48 @@ h2 {
 }
 .bot-head b { color: var(--blue); letter-spacing: 2px; font-weight: normal; }
 .bot-head span { display: block; color: var(--muted); font-size: 14px; letter-spacing: 1px; }
-.bot-dot {
-    width: 10px; height: 10px;
-    background: var(--blue);
-    border-radius: 50%;
-    box-shadow: 0 0 12px var(--blue);
-    animation: blink 1.6s steps(2) infinite;
+.bot-face {
+    flex: 0 0 auto;
+    width: 30px;
+    height: auto;
+    filter: drop-shadow(0 0 6px rgba(91, 192, 255, 0.45));
+    animation: mascotBob 4s ease-in-out infinite;
 }
+.bot-face.is-talking { animation: botTalk 0.28s ease-in-out infinite; }
+.sound-btn {
+    margin-left: auto;
+    padding: 3px 7px;
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--green);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.sound-btn[aria-pressed="false"] { color: var(--muted); border-color: #3a4559; }
+.sound-btn:hover { border-color: var(--blue); color: var(--blue); }
+.bot-voice {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 9px;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+.tone-select {
+    flex: 1;
+    min-width: 0;
+    padding: 3px 6px;
+    background: #0a1220;
+    border: 1px solid var(--line);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+}
+.tone-select:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .bot-messages { display: grid; gap: 10px; min-height: 44px; }
 .msg {
     max-width: 96%;
@@ -568,6 +651,12 @@ h2 {
 .msg.user { margin-left: auto; border-right: 3px solid var(--amber); color: #ffe2a1; }
 .msg.error { border-left: 3px solid var(--red); color: #ffc0b8; }
 .msg.thinking-msg { color: var(--muted); font-style: italic; }
+.msg.is-typing .msg-typing::after {
+    content: '▌';
+    margin-left: 2px;
+    color: var(--blue);
+    animation: blink 0.8s steps(2) infinite;
+}
 
 .thinking {
     margin: 10px 0 0;
@@ -783,7 +872,7 @@ h2 {
 .career-crt .privacy { margin: 4px 0 8px; font-size: 14px; }
 .career-crt .safety-strip {
     max-width: 100%;
-    margin: 10px auto;
+    margin: 5px auto;
     padding: 7px 10px;
     font-size: 14px;
 }
@@ -799,7 +888,7 @@ h2 {
 }
 .career-crt .shape-row {
     gap: 18px;
-    margin: 14px 0 12px;
+    margin: 8px 0 6px;
 }
 .career-crt .shape { width: 40px; height: 40px; }
 .career-crt .shape-triangle {
@@ -820,7 +909,7 @@ h2 {
 
 .career-crt .big-btn {
     width: min(100%, 460px);
-    margin-top: 14px;
+    margin-top: 8px;
     padding: 11px 18px;
     font-size: 24px;
     letter-spacing: 3px;
@@ -829,6 +918,10 @@ h2 {
     margin-top: 8px;
     font-size: 16px;
 }
+.career-crt .tone-picker { margin-top: 6px; }
+.career-crt .tone-title { font-size: 12px; margin-bottom: 4px; }
+.career-crt .tone-buttons { gap: 4px; }
+.career-crt .tone-btn { padding: 3px 7px; font-size: 12px; }
 
 /* Step 1 --------------------------------------------------------- */
 .career-crt .mascot-row {
@@ -954,6 +1047,10 @@ h2 {
     padding-bottom: 7px;
     margin-bottom: 8px;
 }
+.career-crt .bot-face { width: 24px; }
+.career-crt .sound-btn { padding: 2px 5px; font-size: 10px; }
+.career-crt .bot-voice { margin-bottom: 6px; font-size: 10px; }
+.career-crt .tone-select { padding: 2px 4px; font-size: 11px; }
 .career-crt .bot-head b { font-size: 17px; }
 .career-crt .bot-head span { font-size: 12px; }
 .career-crt .bot-messages {
@@ -1045,6 +1142,9 @@ h2 {
     .career-crt .shell { padding: 8px 14px 6px; }
     .career-crt .logo { font-size: 52px; letter-spacing: 4px; }
     .career-crt .tagline { font-size: 15px; }
+    .career-crt .tone-picker { margin-top: 4px; }
+    .career-crt .tone-title { font-size: 10px; margin-bottom: 3px; }
+    .career-crt .tone-btn { padding: 2px 5px; font-size: 10px; }
     .career-crt .shape-row { margin: 8px 0; gap: 12px; }
     .career-crt .shape { width: 30px; height: 30px; }
     .career-crt .shape-triangle {

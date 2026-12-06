@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tiny5&family=VT323&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css?v=13">
-    <link rel="stylesheet" href="career.css?v=12">
+    <link rel="stylesheet" href="career.css?v=14">
 </head>
 <body class="office-body">
     <div id="office3d"></div>
@@ -50,6 +50,18 @@
 
                             <div class="safety-strip">
                                 <strong>PRIVACY:</strong> No account. No name or address. Don't type anything private.
+                            </div>
+
+                            <div class="tone-picker" role="group" aria-labelledby="toneTitle">
+                                <span class="tone-title" id="toneTitle">JOB BOT VOICE</span>
+                                <div class="tone-buttons">
+                                    <button class="tone-btn" type="button" data-tone="friendly" aria-pressed="true">Friendly</button>
+                                    <button class="tone-btn" type="button" data-tone="oldenglish" aria-pressed="false">Old English</button>
+                                    <button class="tone-btn" type="button" data-tone="angelic" aria-pressed="false">Angelic</button>
+                                    <button class="tone-btn" type="button" data-tone="professional" aria-pressed="false">Professional</button>
+                                    <button class="tone-btn" type="button" data-tone="kindoldwoman" aria-pressed="false">Kind Old Woman</button>
+                                    <button class="tone-btn" type="button" data-tone="drillsergeant" aria-pressed="false">Drill Sergeant</button>
+                                </div>
                             </div>
 
                             <button class="big-btn" id="startBtn" type="button">START SHIFT</button>
@@ -142,8 +154,20 @@
 
                                 <div class="bot-card">
                                     <div class="bot-head">
-                                        <span class="bot-dot" aria-hidden="true"></span>
+                                        <img id="botFace" class="bot-face" src="mascot.png" alt="" width="610" height="770">
                                         <div><b>JOB BOT</b><span>career coach</span></div>
+                                        <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Toggle Job Bot beeps">BEEP ON</button>
+                                    </div>
+                                    <div class="bot-voice">
+                                        <label for="toneSelect">VOICE</label>
+                                        <select id="toneSelect" class="tone-select" aria-label="Job Bot voice">
+                                            <option value="friendly">Friendly</option>
+                                            <option value="oldenglish">Old English</option>
+                                            <option value="angelic">Angelic</option>
+                                            <option value="professional">Professional</option>
+                                            <option value="kindoldwoman">Kind Old Woman</option>
+                                            <option value="drillsergeant">Drill Sergeant</option>
+                                        </select>
                                     </div>
                                     <div class="bot-messages" id="botMessages" role="log" aria-live="polite"></div>
                                     <p class="thinking" id="thinking" hidden>Thinking… <span>shift paused</span></p>
@@ -214,7 +238,7 @@
     <script src="https://unpkg.com/three@0.150.1/build/three.min.js"></script>
     <script src="office3d.js?v=6"></script>
     <script src="career_cases.js?v=1"></script>
-    <script src="career.js?v=4"></script>
+    <script src="career.js?v=6"></script>
     <script type="module" src="counter.js?v=3"></script>
 </body>
 </html>

@@ -33,6 +33,28 @@ const CONFIG = {
 const $ = (id) => document.getElementById(id);
 const SHAPES = ['shape-circle', 'shape-square', 'shape-triangle', 'shape-diamond'];
 
+const TONE_KEYS = ['friendly', 'oldenglish', 'angelic', 'professional', 'kindoldwoman', 'drillsergeant'];
+const TONE_LABELS = {
+    friendly: 'Friendly',
+    oldenglish: 'Old English',
+    angelic: 'Angelic',
+    professional: 'Professional',
+    kindoldwoman: 'Kind Old Woman',
+    drillsergeant: 'Drill Sergeant'
+};
+const BEEP_STYLES = {
+    friendly: { type: 'square', base: 660, step: 40, volume: 0.025 },
+    oldenglish: { type: 'triangle', base: 392, step: -30, volume: 0.04 },
+    angelic: { type: 'sine', base: 784, step: 60, volume: 0.03 },
+    professional: { type: 'square', base: 520, step: 20, volume: 0.022 },
+    kindoldwoman: { type: 'triangle', base: 330, step: 15, volume: 0.04 },
+    drillsergeant: { type: 'sawtooth', base: 196, step: -12, volume: 0.025 }
+};
+
+function normalizeTone(value) {
+    return TONE_KEYS.includes(value) ? value : 'friendly';
+}
+
 function shuffle(list) {
     const copy = list.slice();
     for (let i = copy.length - 1; i > 0; i--) {
@@ -78,22 +100,39 @@ function detectCrisis(text) {
     return CRISIS_PATTERNS.some((pattern) => pattern.test(value));
 }
 
-function tone(frequency, duration, type) {
+function tone(frequency, duration, type, volume) {
     try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         const ctx = tone.ctx || (tone.ctx = new AudioCtx());
+        if (ctx.state === 'suspended') ctx.resume();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = type || 'sine';
         osc.frequency.value = frequency;
         osc.connect(gain);
         gain.connect(ctx.destination);
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.setValueAtTime(volume == null ? 0.08 : volume, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
         osc.start();
         osc.stop(ctx.currentTime + duration);
     } catch { /* sound is optional */ }
+}
+
+function ensureAudio() {
+    try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = tone.ctx || (tone.ctx = new AudioCtx());
+        if (ctx.state === 'suspended') ctx.resume();
+    } catch { /* sound is optional */ }
+}
+
+function speakBeep(index, toneKey, loud) {
+    if (!state.soundOn || document.hidden) return;
+    const style = BEEP_STYLES[normalizeTone(toneKey)] || BEEP_STYLES.friendly;
+    const frequency = Math.max(110, style.base + (index % 5) * style.step);
+    tone(frequency, loud ? 0.09 : 0.035, style.type, loud ? 0.05 : style.volume);
 }
 
 /* ------------------------------------------------------------
@@ -110,6 +149,9 @@ const state = {
     current: null,
     results: [],
     history: [],
+    tone: 'friendly',
+    soundOn: true,
+    typing: null,
     locked: false,
     paused: false,
     aiBusy: false,
@@ -122,6 +164,74 @@ const state = {
     revealTimer: null,
     crisisReturn: 'screenBrief'
 };
+
+/* ------------------------------------------------------------
+   Voice and sound preferences
+   ------------------------------------------------------------ */
+function loadPreferences() {
+    try {
+        state.tone = normalizeTone(localStorage.getItem('whodle-tone'));
+        state.soundOn = localStorage.getItem('whodle-sound') !== 'off';
+    } catch {
+        state.tone = 'friendly';
+        state.soundOn = true;
+    }
+}
+
+function updateSoundBtn() {
+    const btn = $('soundBtn');
+    if (!btn) return;
+    btn.textContent = state.soundOn ? 'BEEP ON' : 'BEEP OFF';
+    btn.setAttribute('aria-pressed', state.soundOn ? 'true' : 'false');
+}
+
+function applyTone(toneKey, withBeep) {
+    state.tone = normalizeTone(toneKey);
+    try { localStorage.setItem('whodle-tone', state.tone); } catch { /* optional */ }
+
+    document.querySelectorAll('.tone-btn').forEach((btn) => {
+        const on = btn.dataset.tone === state.tone;
+        btn.classList.toggle('is-on', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+
+    const select = $('toneSelect');
+    if (select) select.value = state.tone;
+
+    if (withBeep) {
+        ensureAudio();
+        for (let i = 0; i < 3; i++) {
+            setTimeout(() => speakBeep(i, state.tone), i * 70);
+        }
+    }
+}
+
+function setupTonePicker() {
+    document.querySelectorAll('.tone-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyTone(btn.dataset.tone, true));
+    });
+    const select = $('toneSelect');
+    if (select) select.addEventListener('change', () => applyTone(select.value, true));
+    applyTone(state.tone, false);
+}
+
+function setupSound() {
+    updateSoundBtn();
+    const btn = $('soundBtn');
+    if (btn) {
+        btn.addEventListener('click', () => {
+            state.soundOn = !state.soundOn;
+            try { localStorage.setItem('whodle-sound', state.soundOn ? 'on' : 'off'); } catch { /* optional */ }
+            updateSoundBtn();
+            if (state.soundOn) {
+                ensureAudio();
+                speakBeep(0, state.tone, true);
+            }
+        });
+    }
+    document.addEventListener('pointerdown', ensureAudio, { once: true, passive: true });
+    document.addEventListener('keydown', ensureAudio, { once: true });
+}
 
 /* ------------------------------------------------------------
    Screens
@@ -138,6 +248,7 @@ function showScreen(id) {
 
 function showStart() {
     clearTimers();
+    cancelTyping();
     state.locked = true;
     state.paused = false;
     state.aiBusy = false;
@@ -149,6 +260,7 @@ function showStart() {
 
 function showBrief() {
     clearTimers();
+    cancelTyping();
     state.locked = true;
     state.paused = false;
     state.aiBusy = false;
@@ -220,6 +332,7 @@ function pickCases() {
 
 function startShift() {
     clearTimers();
+    cancelTyping();
     state.score = 0;
     state.lives = CONFIG.startingLives;
     state.caseIndex = 0;
@@ -552,6 +665,93 @@ function addMessage(role, text, extraClass) {
     return msg;
 }
 
+function scrollBot() {
+    const box = $('botMessages');
+    if (box) box.scrollTop = box.scrollHeight;
+}
+
+function setTalking(on) {
+    const face = $('botFace');
+    if (face) face.classList.toggle('is-talking', on);
+    document.querySelectorAll('.mascot-card').forEach((card) => {
+        card.classList.toggle('is-talking', on);
+    });
+}
+
+function cancelTyping() {
+    const typing = state.typing;
+    if (!typing) return;
+    clearInterval(typing.timer);
+    state.typing = null;
+    setTalking(false);
+    const host = typing.el.closest('.msg');
+    if (host) host.classList.remove('is-typing');
+    if (typing.resolve) typing.resolve();
+}
+
+function finishTyping() {
+    const typing = state.typing;
+    if (!typing) return;
+    clearInterval(typing.timer);
+    typing.el.textContent = typing.text;
+    state.typing = null;
+    setTalking(false);
+    const host = typing.el.closest('.msg');
+    if (host) host.classList.remove('is-typing');
+    scrollBot();
+    if (typing.resolve) typing.resolve();
+}
+
+function typeInto(el, text) {
+    return new Promise((resolve) => {
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced || !text) {
+            el.textContent = text;
+            resolve();
+            return;
+        }
+        const chunk = Math.max(3, Math.ceil(text.length / 70));
+        let shown = 0;
+        let tick = 0;
+        setTalking(true);
+        const timer = setInterval(() => {
+            shown = Math.min(text.length, shown + chunk);
+            el.textContent = text.slice(0, shown);
+            scrollBot();
+            if (tick % 4 === 0) speakBeep(Math.floor(tick / 4), state.tone);
+            tick++;
+            if (shown >= text.length) {
+                clearInterval(timer);
+                if (state.typing && state.typing.timer === timer) state.typing = null;
+                setTalking(false);
+                resolve();
+            }
+        }, 26);
+        state.typing = { el, text, timer, resolve };
+    });
+}
+
+async function addBotMessage(text, extraClass) {
+    const box = $('botMessages');
+    const msg = document.createElement('div');
+    msg.className = 'msg bot is-typing' + (extraClass ? ' ' + extraClass : '');
+
+    const visual = document.createElement('span');
+    visual.className = 'msg-typing';
+    visual.setAttribute('aria-hidden', 'true');
+
+    const spoken = document.createElement('span');
+    spoken.className = 'sr-only';
+    spoken.textContent = text;
+
+    msg.append(visual, spoken);
+    box.appendChild(msg);
+    scrollBot();
+    await typeInto(visual, text);
+    msg.classList.remove('is-typing');
+    return msg;
+}
+
 async function callJobBot(payload) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), CONFIG.aiTimeoutMs);
@@ -596,6 +796,7 @@ async function startSummaryChat() {
         const data = await callJobBot({
             mode: 'summary',
             recap: buildRecap(),
+            tone: state.tone,
             question: '',
             history: []
         });
@@ -605,10 +806,10 @@ async function startSummaryChat() {
             showCrisis();
             return;
         }
-        addMessage('bot', data.reply);
+        await addBotMessage(data.reply);
     } catch (err) {
         $('botMessages').innerHTML = '';
-        addMessage('bot', friendlyError(err), 'error');
+        await addBotMessage(friendlyError(err), 'error');
     } finally {
         setThinking(false);
     }
@@ -643,6 +844,7 @@ async function sendQuestion(rawText) {
         const data = await callJobBot({
             mode: 'question',
             recap: buildRecap(),
+            tone: state.tone,
             question: text,
             history: state.history.slice(0, -1)
         });
@@ -651,11 +853,11 @@ async function sendQuestion(rawText) {
             showCrisis();
             return;
         }
-        addMessage('bot', data.reply);
+        await addBotMessage(data.reply);
         state.history.push({ role: 'assistant', content: data.reply });
         state.history = state.history.slice(-CONFIG.maxHistory);
     } catch (err) {
-        addMessage('bot', friendlyError(err), 'error');
+        await addBotMessage(friendlyError(err), 'error');
     } finally {
         setThinking(false);
     }
@@ -666,6 +868,7 @@ async function sendQuestion(rawText) {
    ------------------------------------------------------------ */
 function showCrisis() {
     clearTimers();
+    cancelTyping();
     state.paused = true;
     showScreen('screenCrisis');
     const btn = $('crisisBackBtn');
@@ -714,6 +917,7 @@ function setupEvents() {
 
     $('againBtn').addEventListener('click', startShift);
     $('crisisBackBtn').addEventListener('click', leaveCrisis);
+    $('botMessages').addEventListener('click', finishTyping);
 
     document.addEventListener('keydown', (event) => {
         if (event.target && (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA')) return;
@@ -753,7 +957,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
     $('caseTotal').textContent = CONFIG.roundsPerShift;
+    loadPreferences();
     setupChips();
+    setupTonePicker();
+    setupSound();
     setupEvents();
     updateClock();
     setInterval(updateClock, 30000);

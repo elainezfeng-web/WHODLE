@@ -53,28 +53,6 @@ a:hover { color: #ffd166; }
     border: 0;
 }
 
-/* CRT decoration ------------------------------------------------ */
-.crt-scanlines,
-.crt-vignette {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 50;
-}
-.crt-scanlines {
-    background: repeating-linear-gradient(
-        to bottom,
-        rgba(0, 0, 0, 0) 0px,
-        rgba(0, 0, 0, 0) 2px,
-        rgba(0, 0, 0, 0.16) 3px,
-        rgba(0, 0, 0, 0.16) 4px
-    );
-    opacity: 0.8;
-}
-.crt-vignette {
-    background: radial-gradient(ellipse at center, rgba(0,0,0,0) 48%, rgba(0,0,0,0.62) 100%);
-}
-
 .shell {
     position: relative;
     z-index: 1;
@@ -721,4 +699,377 @@ h2 {
     .big-btn { font-size: 22px; letter-spacing: 2px; padding: 13px 14px; }
     .case-card { padding: 11px 12px; }
     .avatar-shape { width: 50px; height: 50px; font-size: 21px; }
+}
+
+/* ============================================================
+   COMPUTER DESIGN
+   The whole game lives on the CRT in the 3D office. These rules
+   only affect the diegetic screen, so the office scene keeps the
+   same look as Classic mode.
+   ============================================================ */
+.container.crt.career-crt {
+    padding: 0;
+    overflow: hidden;
+    --bg: #0a0c07;
+    --panel: #0c1008;
+    --panel-2: #12170c;
+    --line: #2c2a14;
+    --amber: #ffb000;
+    --amber-dim: #a87500;
+    --green: #4dff88;
+    --red: #ff5a4a;
+    --blue: #7fd0ff;
+    --purple: #c792ea;
+    --pink: #ff8fbe;
+    --text: #e9d3a0;
+    --muted: #9a854c;
+    color: var(--text);
+    font-size: 19px;
+    background:
+        radial-gradient(ellipse at 50% 35%, rgba(255, 176, 0, 0.07) 0%, rgba(0, 0, 0, 0) 68%),
+        radial-gradient(ellipse at 50% 100%, rgba(77, 255, 136, 0.035) 0%, rgba(0, 0, 0, 0) 60%),
+        var(--bg);
+    text-shadow: 0 0 6px rgba(255, 176, 0, 0.30);
+}
+
+.career-crt .shell {
+    width: 100%;
+    min-height: 0;
+    height: 100%;
+    padding: 8px 18px 7px;
+}
+
+.career-crt .topbar {
+    flex: 0 0 auto;
+    padding: 0 2px 6px;
+    font-size: 14px;
+    letter-spacing: 2px;
+}
+
+.career-crt #screenWrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    justify-content: flex-start;
+    padding: 7px 6px 5px 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--amber-dim) transparent;
+}
+.career-crt #screenWrap::-webkit-scrollbar { width: 7px; }
+.career-crt #screenWrap::-webkit-scrollbar-thumb {
+    background: var(--amber-dim);
+    border-radius: 4px;
+}
+.career-crt #screenWrap::-webkit-scrollbar-track { background: transparent; }
+
+/* Centre short screens, but let tall screens start at the top
+   so their first line never gets clipped by flex centring. */
+.career-crt .screen.is-active { margin: auto 0; }
+
+.career-crt .kicker {
+    margin-bottom: 5px;
+    font-size: 14px;
+    letter-spacing: 2px;
+}
+
+.career-crt h2 {
+    margin-bottom: 8px;
+    font-size: clamp(26px, 4vw, 38px);
+}
+
+.career-crt .lead { font-size: 18px; }
+.career-crt .tiny { margin-top: 9px; font-size: 14px; }
+.career-crt .privacy { margin: 4px 0 8px; font-size: 14px; }
+.career-crt .safety-strip {
+    max-width: 100%;
+    margin: 10px auto;
+    padding: 7px 10px;
+    font-size: 14px;
+}
+
+/* Start ---------------------------------------------------------- */
+.career-crt .logo {
+    font-size: clamp(46px, 9vw, 74px);
+    letter-spacing: clamp(3px, 1vw, 8px);
+}
+.career-crt .tagline {
+    margin-top: 6px;
+    font-size: 17px;
+}
+.career-crt .shape-row {
+    gap: 18px;
+    margin: 14px 0 12px;
+}
+.career-crt .shape { width: 40px; height: 40px; }
+.career-crt .shape-triangle {
+    width: 0;
+    height: 0;
+    border-left-width: 21px;
+    border-right-width: 21px;
+    border-bottom-width: 38px;
+}
+.career-crt .shape-diamond { width: 40px; height: 40px; }
+
+.career-crt .how {
+    max-width: 660px;
+    gap: 6px;
+}
+.career-crt .how li { font-size: 17px; }
+.career-crt .how b { width: 26px; height: 26px; }
+
+.career-crt .big-btn {
+    width: min(100%, 460px);
+    margin-top: 14px;
+    padding: 11px 18px;
+    font-size: 24px;
+    letter-spacing: 3px;
+}
+.career-crt .text-btn {
+    margin-top: 8px;
+    font-size: 16px;
+}
+
+/* Step 1 --------------------------------------------------------- */
+.career-crt .mascot-row {
+    gap: 16px;
+    margin: 0 0 5px;
+}
+.career-crt .mascot-card { width: clamp(78px, 14vw, 112px); }
+.career-crt .mascot-say .lead { font-size: 17px; }
+.career-crt .field-label {
+    margin: 8px 0 4px;
+    font-size: 17px;
+}
+.career-crt .field-label span { font-size: 14px; }
+.career-crt .text-input {
+    padding: 8px 10px;
+    font-size: 18px;
+}
+.career-crt .chips {
+    gap: 6px;
+    margin: 2px 0 4px;
+}
+.career-crt .chip {
+    padding: 6px 9px;
+    font-size: 16px;
+}
+
+/* Step 2 --------------------------------------------------------- */
+.career-crt .hud {
+    padding: 0 0 4px;
+    font-size: 14px;
+}
+.career-crt .timer { height: 7px; }
+.career-crt .case-card {
+    margin-top: 6px;
+    padding: 8px 10px;
+}
+.career-crt .case-head {
+    padding-bottom: 5px;
+    font-size: 13px;
+}
+.career-crt .profile-line {
+    gap: 10px;
+    margin: 6px 0;
+}
+.career-crt .profile-line h2 { font-size: clamp(24px, 4vw, 32px); }
+.career-crt .anon { font-size: 13px; }
+.career-crt .location { font-size: 15px; }
+.career-crt .avatar-shape {
+    width: 50px;
+    height: 50px;
+    font-size: 22px;
+}
+.career-crt .clues { gap: 4px; }
+.career-crt .clues > div {
+    grid-template-columns: 96px 1fr;
+    gap: 8px;
+    padding-top: 3px;
+}
+.career-crt .clues dt { font-size: 13px; }
+.career-crt .clues dd { font-size: 16px; }
+.career-crt .question {
+    margin: 6px 0 5px;
+    font-size: clamp(19px, 3vw, 22px);
+}
+.career-crt .options { gap: 6px; }
+.career-crt .option {
+    min-height: 46px;
+    padding: 5px 9px;
+    font-size: 17px;
+}
+.career-crt .option-key { width: 22px; height: 22px; font-size: 13px; }
+.career-crt .option-shape { width: 22px; height: 22px; }
+.career-crt .option-shape.shape-triangle {
+    width: 0;
+    height: 0;
+    border-left-width: 11px;
+    border-right-width: 11px;
+    border-bottom-width: 20px;
+}
+.career-crt .feedback {
+    min-height: 20px;
+    margin-top: 5px;
+    font-size: 18px;
+}
+.career-crt #screenGame .tiny {
+    margin-top: 4px;
+    font-size: 12px;
+}
+
+/* Step 3 --------------------------------------------------------- */
+.career-crt .report-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 12px;
+    align-items: start;
+}
+.career-crt .report-main { min-width: 0; }
+.career-crt .score-big {
+    margin: 0 0 3px;
+    font-size: clamp(46px, 8vw, 64px);
+}
+.career-crt .score-big small { font-size: 15px; }
+.career-crt .end-line {
+    margin-bottom: 8px;
+    font-size: 18px;
+}
+.career-crt .breakdown {
+    margin: 6px 0 10px;
+    padding: 7px 9px;
+}
+.career-crt .breakdown-row {
+    padding-bottom: 3px;
+    font-size: 15px;
+}
+.career-crt .bot-card {
+    min-width: 0;
+    height: 345px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+}
+.career-crt .bot-head {
+    padding-bottom: 7px;
+    margin-bottom: 8px;
+}
+.career-crt .bot-head b { font-size: 17px; }
+.career-crt .bot-head span { font-size: 12px; }
+.career-crt .bot-messages {
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: 7px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--blue) transparent;
+}
+.career-crt .msg {
+    padding: 7px 9px;
+    font-size: 16px;
+}
+.career-crt .thinking { margin-top: 7px; font-size: 17px; }
+.career-crt .ask-row { margin-top: 7px; }
+.career-crt .ask-row .text-input { font-size: 17px; }
+.career-crt .small-btn {
+    padding: 0 13px;
+    font-size: 17px;
+}
+.career-crt .suggested {
+    gap: 5px;
+    margin-top: 7px;
+}
+.career-crt .suggested button {
+    padding: 4px 7px;
+    font-size: 13px;
+}
+.career-crt .report-grid > .sources {
+    grid-column: 1 / -1;
+    margin-top: 0;
+    padding: 6px 9px;
+    font-size: 12px;
+}
+.career-crt .sources ul { margin-top: 3px; }
+.career-crt .sources li { margin: 1px 0; }
+.career-crt .report-main .big-btn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 9px 12px;
+    font-size: 21px;
+    letter-spacing: 2px;
+}
+.career-crt .report-main .tiny {
+    margin-top: 4px;
+    font-size: 11px;
+    line-height: 1.2;
+}
+
+/* Crisis --------------------------------------------------------- */
+.career-crt .crisis { padding-left: 12px; }
+.career-crt .crisis-strong { font-size: 20px; }
+.career-crt .crisis-links { margin: 10px 0; }
+.career-crt .crisis-links a {
+    padding: 7px 10px;
+    font-size: 18px;
+}
+
+.career-crt .foot {
+    flex: 0 0 auto;
+    padding-top: 5px;
+    font-size: 12px;
+}
+
+/* Mobile: the 3D monitor is small, so let the screen fill the
+   phone and keep the office as a dark backdrop. It still reads
+   as the same CRT, but the text stays readable and tappable. */
+@media (max-width: 760px) {
+    #screenOverlay {
+        left: 50% !important;
+        top: 50% !important;
+        width: 94vw !important;
+        height: 86vh !important;
+        transform: translate(-50%, -50%) !important;
+        border-radius: 10px;
+    }
+    #screenScale {
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        transform: none !important;
+    }
+    #gameContainer {
+        width: 100% !important;
+        height: 100% !important;
+    }
+    .career-crt .shell { padding: 8px 14px 6px; }
+    .career-crt .logo { font-size: 52px; letter-spacing: 4px; }
+    .career-crt .tagline { font-size: 15px; }
+    .career-crt .shape-row { margin: 8px 0; gap: 12px; }
+    .career-crt .shape { width: 30px; height: 30px; }
+    .career-crt .shape-triangle {
+        width: 0;
+        height: 0;
+        border-left-width: 16px;
+        border-right-width: 16px;
+        border-bottom-width: 28px;
+    }
+    .career-crt .how li { font-size: 15px; }
+    .career-crt .how b { width: 22px; height: 22px; }
+    .career-crt .big-btn { margin-top: 9px; padding: 8px 12px; font-size: 20px; }
+    .career-crt .mascot-row { gap: 10px; }
+    .career-crt .mascot-card { width: 72px; }
+    .career-crt .mascot-say .lead { font-size: 15px; }
+    .career-crt .field-label { font-size: 15px; }
+    .career-crt .chip { padding: 5px 7px; font-size: 14px; }
+    .career-crt .hud { font-size: 13px; }
+    .career-crt .profile-line h2 { font-size: 23px; }
+    .career-crt .clues > div { grid-template-columns: 82px 1fr; }
+    .career-crt .clues dd { font-size: 15px; }
+    .career-crt .options { grid-template-columns: 1fr; }
+    .career-crt .option { min-height: 46px; font-size: 16px; }
+    .career-crt .report-grid { grid-template-columns: 1fr; gap: 10px; }
+    .career-crt .score-big { font-size: 46px; }
+    .career-crt .bot-messages { max-height: 150px; }
+    .career-crt .foot { font-size: 11px; }
 }

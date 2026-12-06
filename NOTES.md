@@ -18,6 +18,7 @@ Then open **http://localhost:8000/**
 ## What's done (V1)
 
 - [x] Landing page now opens the one-minute **Career Shift** (`career.html`). The old 3D night shift is still there as **Classic mode** (`game.html`).
+- [x] Career Shift sits on the CRT in the same 3D office as Classic mode. On phones the CRT expands to fill the screen so the game stays readable.
 - [x] Start screen with how-to-play, privacy warning, and a Play button.
 - [x] Step 1: two quick questions about the player's interests and the job they are curious about (optional).
 - [x] Step 2: three cases per shift, 20 seconds each, 3 lives, score plus a time bonus. Simple colored shapes only, keyboard 1–4 and tap.
@@ -35,7 +36,7 @@ Then open **http://localhost:8000/**
 1. Record the video (4 minutes max) and build the PDF (10 pages max) for Dec 18.
 2. Register by Dec 23.
 3. Deploy to Vercel and add `KEYGEN_URL` and `KEYGEN_TOKEN` in the Vercel dashboard.
-4. Test on a phone and on slow internet. Delete `api/key-test.js` after the last deploy check.
+4. Test on a real phone and on slow internet. Delete `api/key-test.js` after the last deploy check.
 
 ## Where to change things
 

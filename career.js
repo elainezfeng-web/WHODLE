@@ -502,8 +502,8 @@ function renderSources() {
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
         a.textContent = c.blsTitle;
+        a.title = 'BLS OOH · checked ' + (window.CAREER_CHECKED || '2026-12-04');
         li.appendChild(a);
-        li.appendChild(document.createTextNode(' — checked ' + (window.CAREER_CHECKED || '2026-12-04')));
         list.appendChild(li);
     });
     box.appendChild(list);

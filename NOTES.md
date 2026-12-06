@@ -23,7 +23,7 @@ Then open **http://localhost:8000/**
 - [x] Step 1: two quick questions about the player's interests and the job they are curious about (optional).
 - [x] Step 2: three cases per shift, 20 seconds each, 3 lives, score plus a time bonus. Simple colored shapes only, keyboard 1–4 and tap.
 - [x] Step 3: score report, what was missed, exact BLS source links with the checked date, and a short Job Bot chat.
-- [x] Job Bot talks like a teacher, reacts to how the player did, asks about interests, and gives advice without judging. Model: `gpt-4o-mini` (override with `OPENAI_MODEL`).
+- [x] Job Bot talks like a friendly old-time teacher in light Shakespeare-style English ("thou," "prithee," "doth"), reacts to how the player did, asks about interests, and gives advice without judging. Crisis replies stay in plain modern English. Model: `gpt-4o-mini` (override with `OPENAI_MODEL`).
 - [x] Safety: every pay/outlook fact comes from the BLS fact sheet checked 2026-12-04; only approved links survive; unsourced answers say "I don't know — check with a counselor."
 - [x] Safety: no name/address/SSN fields, visible privacy warning, emails and phone numbers hidden on both the page and the server.
 - [x] Safety: crisis, abuse, or bullying words stop career talk, skip the AI, and show 988lifeline.org, "tell a trusted adult," and stopbullying.gov.

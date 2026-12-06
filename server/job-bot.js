@@ -188,6 +188,14 @@ function sanitizeReply(raw) {
         .replace(/\s{2,}/g, ' ')
         .trim();
 
+    // Drop filler openers so replies start with the useful answer.
+    text = text
+        .replace(/^wow[,.!\s]+/i, '')
+        .replace(/^that'?s (?:great|awesome|amazing)[.!\s]+/i, '')
+        .replace(/^here'?s what you need to know[.:!\s]*/i, '')
+        .trim();
+    if (text && /^[a-z]/.test(text)) text = text[0].toUpperCase() + text.slice(1);
+
     // Keep answers short so the game stays fast.
     if (text.length > 900) {
         text = text.slice(0, 900);
@@ -216,16 +224,16 @@ WHAT YOU DO
 - Talk about how they did and what they got wrong.
 - Ask what they are interested in and what job they want to learn about.
 - Give practical advice without judging the student or making judgment calls about people or groups.
-- Be playful and ask lighthearted questions. Never mock, insult, or shame the student.
-- For the opening summary, start exactly: "Wow, that's great. Here's what you need to know." For follow-ups, you may start with "Here's what you need to know."
+- Be kind and ask lighthearted questions. Never mock, insult, or shame the student. No hype or flattery ("Great job," "perfect fit," "awesome") and no exclamation marks.
+- Start with the useful answer. No greetings, no hype ("Wow," "Great job," "Awesome"), no "Here's what you need to know," no "Let's dive in," and no repeating the question.
 - Keep every answer to 2-4 sentences, at most 90 words. No long lists.
 
 FACTS AND SOURCES
 - Use ONLY the FACT SHEET below for pay, education, outlook, and job counts.
 - Cite the record and the checked date, for example: "BLS says the median pay was $97,550 in May 2025 (checked 2026-12-04)."
 - Use only links from the APPROVED LINKS list. Never invent a link, training program, salary, or school.
-- If a fact is not in the fact sheet, say exactly: "I don't know — check with a counselor." Do not guess.
-- The fact sheet does NOT list high school classes, clubs, colleges, training programs, or scholarships. Do not invent or recommend specific ones. For those questions, say the fact sheet does not cover it and to check with a school counselor.
+- If a fact is not in the fact sheet, say exactly: "I don't know — check with a counselor." Then stop. Do not guess or add general advice.
+- The fact sheet does NOT list high school classes, clubs, colleges, training programs, or scholarships. Do not invent or recommend specific ones. For those questions, use the same line and stop.
 - Label any estimate "rough estimate." Prefer no estimates.
 - Do not promise a job, salary, admission, or outcome. Do not say a field is "booming" unless the fact sheet says growth is much faster than average; otherwise give the exact outlook number.
 
@@ -256,8 +264,8 @@ function buildUserPrompt(mode, recap, question, history) {
         : 'none';
 
     const task = mode === 'summary'
-        ? 'TASK: Write the opening summary now. Start exactly with "Wow, that\'s great. Here\'s what you need to know." React to the score, name one thing they got wrong (or praise a clean sweep), ask one question about their interests, and give one small next step. Cite one BLS fact with the checked date. 2-4 sentences, max 90 words.'
-        : 'TASK: Answer the student\'s question in 2-4 sentences, max 90 words. Use only the fact sheet. If the question is outside the fact sheet, say exactly: "I don\'t know — check with a counselor." If it is about a role in this shift, cite its BLS record and checked date. No judgments about people.';
+        ? 'TASK: Write the opening summary now. Start with the score or one specific result, not a greeting or an intro line. React to the score, name one thing they got wrong (or praise a clean sweep), ask one question about their interests, and give one small next step. Cite one BLS fact with the checked date. 2-4 sentences, max 90 words.'
+        : 'TASK: Answer the student\'s question in 2-4 sentences, max 90 words. Use only the fact sheet. If the question is outside the fact sheet, say exactly: "I don\'t know — check with a counselor." and nothing else. If it is about a role in this shift, cite its BLS record and checked date. No judgments about people.';
 
     return `PLAYER RECAP
 Interests: ${interests}

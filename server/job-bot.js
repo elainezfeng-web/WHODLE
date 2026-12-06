@@ -19,6 +19,7 @@
 const { getKey, invalidateKey } = require('./minddo-key');
 
 const CHECKED_DATE = '2026-12-04';
+const ONET_CHECKED = '2026-12-06';
 const MODEL = process.env.OPENAI_MODEL || 'gpt-4o-mini';
 const OPENAI_URL = 'https://api.openai.com/v1/chat/completions';
 
@@ -32,7 +33,11 @@ const FACTS = {
         education: "Bachelor's degree in computer science or a related field",
         outlook: '10% growth from 2025 to 2035 (much faster than average)',
         jobs: '1,905,400 jobs in 2025',
-        url: 'https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm'
+        url: 'https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm',
+        onet: 'https://www.onetonline.org/link/summary/15-1252.00',
+        what: 'Designs, builds, and tests software such as apps, websites, and games. Fixes bugs and works with a team to turn ideas into working programs.',
+        study: "High school: computer science, math, and English. College: usually a bachelor's in computer science or a related field; some people enter with another degree plus strong coding skills.",
+        skills: 'Programming, problem solving, debugging, teamwork, and clear writing.'
     },
     'Marketing Manager': {
         title: 'Advertising, Promotions, and Marketing Managers',
@@ -40,7 +45,11 @@ const FACTS = {
         education: "Bachelor's degree plus related work experience",
         outlook: '6% growth from 2025 to 2035 (faster than average)',
         jobs: '454,800 jobs in 2025',
-        url: 'https://www.bls.gov/ooh/management/advertising-promotions-and-marketing-managers.htm'
+        url: 'https://www.bls.gov/ooh/management/advertising-promotions-and-marketing-managers.htm',
+        onet: 'https://www.onetonline.org/link/summary/11-2021.00',
+        what: 'Plans ad campaigns and promotions, sets budgets, studies what customers want, and leads a team that runs ads, events, and social media.',
+        study: "High school: English, business, math, and communication. College: usually a bachelor's in marketing, business, or communications; sales or internship experience helps.",
+        skills: 'Writing, speaking, creativity, data reading, and project management.'
     },
     'Registered Nurse': {
         title: 'Registered Nurses',
@@ -48,7 +57,11 @@ const FACTS = {
         education: "Bachelor's degree (BSN); state license required",
         outlook: '6% growth from 2025 to 2035 (faster than average)',
         jobs: '3,465,400 jobs in 2025',
-        url: 'https://www.bls.gov/ooh/healthcare/registered-nurses.htm'
+        url: 'https://www.bls.gov/ooh/healthcare/registered-nurses.htm',
+        onet: 'https://www.onetonline.org/link/summary/29-1141.00',
+        what: 'Cares for patients, gives medicine and treatments, watches symptoms, and teaches patients and families about health.',
+        study: "High school: biology, chemistry, math, and health science. College: a Bachelor of Science in Nursing (BSN) is common, then a state license exam.",
+        skills: 'Careful observation, communication, calm under pressure, empathy, and science.'
     },
     'Pharmacist': {
         title: 'Pharmacists',
@@ -56,7 +69,11 @@ const FACTS = {
         education: 'Doctoral or professional degree (Doctor of Pharmacy); license required',
         outlook: '5% growth from 2025 to 2035 (faster than average)',
         jobs: '325,200 jobs in 2025',
-        url: 'https://www.bls.gov/ooh/healthcare/pharmacists.htm'
+        url: 'https://www.bls.gov/ooh/healthcare/pharmacists.htm',
+        onet: 'https://www.onetonline.org/link/summary/29-1051.00',
+        what: 'Fills prescriptions, checks for drug interactions, explains how to take medicine safely, and answers questions from patients and doctors.',
+        study: 'High school: chemistry, biology, and math. College: pre-pharmacy coursework, then a Doctor of Pharmacy (PharmD) program; a license is required.',
+        skills: 'Chemistry, accuracy, detail, patient communication, and ethics.'
     },
     'Social Worker': {
         title: 'Social Workers',
@@ -64,7 +81,11 @@ const FACTS = {
         education: "Bachelor's or master's degree in social work, depending on the role (BLS: see How to Become One)",
         outlook: '6% growth from 2025 to 2035 (faster than average)',
         jobs: '816,100 jobs in 2025',
-        url: 'https://www.bls.gov/ooh/community-and-social-service/social-workers.htm'
+        url: 'https://www.bls.gov/ooh/community-and-social-service/social-workers.htm',
+        onet: 'https://www.onetonline.org/link/summary/21-1021.00',
+        what: 'Helps people and families solve problems, find services, and cope with hard situations. School social workers often support students and families.',
+        study: "High school: psychology, sociology, English, and communication. College: a bachelor's in social work; some roles need a master's and a license.",
+        skills: 'Listening, empathy, patience, record keeping, and problem solving.'
     },
     'Accountant': {
         title: 'Accountants and Auditors',
@@ -72,7 +93,11 @@ const FACTS = {
         education: "Bachelor's degree; CPA certification is common for public accounting",
         outlook: '5% growth from 2025 to 2035 (faster than average)',
         jobs: '1,595,200 jobs in 2025',
-        url: 'https://www.bls.gov/ooh/business-and-financial/accountants-and-auditors.htm'
+        url: 'https://www.bls.gov/ooh/business-and-financial/accountants-and-auditors.htm',
+        onet: 'https://www.onetonline.org/link/summary/13-2011.00',
+        what: 'Tracks money, prepares taxes and financial records, checks for errors, and helps organizations follow finance rules.',
+        study: "High school: math, accounting, business, and computer skills. College: usually a bachelor's in accounting; CPAs need extra coursework and an exam.",
+        skills: 'Math, spreadsheets, detail, ethics, and explaining numbers.'
     },
     'Graphic Designer': {
         title: 'Graphic Designers',
@@ -80,7 +105,11 @@ const FACTS = {
         education: "Bachelor's degree in graphic design or a related field",
         outlook: '-2% change from 2025 to 2035 (decline)',
         jobs: '253,100 jobs in 2025',
-        url: 'https://www.bls.gov/ooh/arts-and-design/graphic-designers.htm'
+        url: 'https://www.bls.gov/ooh/arts-and-design/graphic-designers.htm',
+        onet: 'https://www.onetonline.org/link/summary/27-1024.00',
+        what: 'Creates visuals for ads, websites, packaging, and social media using design software.',
+        study: "High school: art, design, computer graphics, and English. College: usually a bachelor's in graphic design or a related field; a strong portfolio matters.",
+        skills: 'Creativity, layout, color, design software, and taking feedback.'
     },
     'Human Resources Manager': {
         title: 'Human Resources Managers',
@@ -88,7 +117,11 @@ const FACTS = {
         education: "Bachelor's degree plus 5 years or more of related work experience",
         outlook: '6% growth from 2025 to 2035 (faster than average)',
         jobs: '224,900 jobs in 2025',
-        url: 'https://www.bls.gov/ooh/management/human-resources-managers.htm'
+        url: 'https://www.bls.gov/ooh/management/human-resources-managers.htm',
+        onet: 'https://www.onetonline.org/link/summary/11-3121.00',
+        what: 'Hires and trains staff, manages pay and benefits, writes workplace policies, and helps resolve conflicts.',
+        study: "High school: business, psychology, English, and math. College: usually a bachelor's in human resources or business; managers often need several years of related experience.",
+        skills: 'Listening, fairness, organization, confidentiality, and speaking.'
     },
     'Cybersecurity Analyst': {
         title: 'Information Security Analysts',
@@ -96,7 +129,11 @@ const FACTS = {
         education: "Bachelor's degree in computer science or a related field",
         outlook: '21% growth from 2025 to 2035 (much faster than average)',
         jobs: '192,900 jobs in 2025',
-        url: 'https://www.bls.gov/ooh/computer-and-information-technology/information-security-analysts.htm'
+        url: 'https://www.bls.gov/ooh/computer-and-information-technology/information-security-analysts.htm',
+        onet: 'https://www.onetonline.org/link/summary/15-1212.00',
+        what: 'Protects computer systems, watches for attacks, investigates alerts, and fixes security holes.',
+        study: "High school: computer science, math, and information technology. College: usually a bachelor's in cybersecurity, computer science, or IT; certifications can also help.",
+        skills: 'Networking, problem solving, careful logging, ethics, and focus.'
     },
     'Teacher': {
         title: 'High School Teachers',
@@ -104,7 +141,11 @@ const FACTS = {
         education: "Bachelor's degree; state license or certification required",
         outlook: '0% change from 2025 to 2035 (little or no change)',
         jobs: '1,087,500 jobs in 2025',
-        url: 'https://www.bls.gov/ooh/education-training-and-library/high-school-teachers.htm'
+        url: 'https://www.bls.gov/ooh/education-training-and-library/high-school-teachers.htm',
+        onet: 'https://www.onetonline.org/link/summary/25-2031.00',
+        what: 'Plans lessons, teaches classes, grades work, and helps students learn and stay safe.',
+        study: "High school: strong English, math, science, and history, plus classes in a subject you might teach. College: a bachelor's in education or in your subject, plus a teaching license.",
+        skills: 'Explaining, patience, planning, classroom management, and listening.'
     }
 };
 
@@ -117,6 +158,7 @@ const EXTRA_LINKS = [
 
 const APPROVED_LINKS = new Set([
     ...Object.values(FACTS).map((fact) => fact.url),
+    ...Object.values(FACTS).map((fact) => fact.onet),
     ...EXTRA_LINKS
 ]);
 
@@ -170,9 +212,25 @@ function isApprovedLink(url) {
     return APPROVED_LINKS.has(clean.replace(/\/+$/, ''));
 }
 
+// The model sometimes labels a fact-sheet role as "General info:" even
+// though we have real BLS/O*NET notes for it. Drop the label only when a
+// known role is named right after it, so out-of-sheet jobs keep their label.
+function stripWrongGeneralLabel(text) {
+    if (!/general info\s*:/i.test(text)) return text;
+    return text.replace(/general info\s*:\s*/gi, (match, offset) => {
+        const nearby = text.slice(offset, offset + 160).toLowerCase();
+        const knownRole = Object.keys(FACTS).some((role) => {
+            const key = role.toLowerCase();
+            return nearby.includes(key) || nearby.includes(`${key}s`);
+        });
+        return knownRole ? '' : match;
+    });
+}
+
 function sanitizeReply(raw, toneKey) {
     let text = String(raw || '').trim();
     text = redactPII(text);
+    text = stripWrongGeneralLabel(text);
 
     // Markdown links: keep the label, keep the URL only if approved.
     text = text.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/gi, (match, label, url) => {
@@ -239,7 +297,11 @@ function factSheet() {
     return Object.entries(FACTS).map(([role, fact]) => {
         return `- ${role}: BLS record "${fact.title}"; median pay ${fact.pay}; ` +
             `education ${fact.education}; outlook ${fact.outlook}; ${fact.jobs}; ` +
-            `source ${fact.url} (checked ${CHECKED_DATE}).`;
+            `BLS source ${fact.url} (checked ${CHECKED_DATE}); ` +
+            `O*NET source ${fact.onet} (checked ${ONET_CHECKED}).\n` +
+            `  What they do: ${fact.what}\n` +
+            `  Study path: ${fact.study}\n` +
+            `  Skills: ${fact.skills}`;
     }).join('\n');
 }
 
@@ -291,17 +353,21 @@ WHAT YOU DO
 - Talk about how they did and what they got wrong.
 - Ask what they are interested in and what job they want to learn about.
 - Give practical advice without judging the student or making judgment calls about people or groups.
+- If the student asks whether a job is hard, explain the typical skills and effort in a balanced way. Never say they are not smart enough.
 - Be kind and ask lighthearted questions. Never mock, insult, or shame the student.
 - Start with the useful answer. Do not start with "Well," "Oh," "Ah," or "Well, dear," except the Kind Old Woman may use "Well, dear," once. Only the Drill Sergeant may start with "Listen up." Never use "Here's what you need to know."
-- Keep every answer to 2-4 sentences, at most 90 words. No long lists.
+- Keep every answer to 2-4 sentences, at most 110 words. No long lists.
 - Do not say "nice job," "good job," "great job," "awesome," "perfect fit," or "exciting world." Only the Drill Sergeant may use exclamation marks; every other voice uses periods.
 
 FACTS AND SOURCES
-- Use ONLY the FACT SHEET below for pay, education, outlook, and job counts.
-- Cite the record and the checked date, for example: "BLS says the median pay was $97,550 in May 2025 (checked 2026-12-04)."
-- Use only links from the APPROVED LINKS list. Never invent a link, training program, salary, or school.
-- If a fact is not in the fact sheet, say exactly: "I don't know — check with a counselor." Then stop. Do not guess or add general advice.
-- The fact sheet does NOT list high school classes, clubs, colleges, training programs, or scholarships. Do not invent or recommend specific ones. For those questions, use the same line and stop.
+- Every pay, outlook, or job-count claim must come from the FACT SHEET and cite the BLS record with its checked date. Example: "BLS says the median pay was $97,550 in May 2025 (checked 2026-12-04)." Write the checked date exactly as "checked 2026-12-04" for BLS or "checked 2026-12-06" for O*NET. Never say "December 2026."
+- The FACT SHEET includes ROLE NOTES (what they do, study path, skills) looked up from BLS and O*NET. Use them to answer study, daily-work, and skills questions directly and helpfully instead of refusing.
+- Use only links from the APPROVED LINKS list. Never invent a link, training program, salary, school, or college.
+- For a job that is not in the fact sheet, you may give 1-2 sentences of general, widely known information about duties, interests, or school subjects. Start it with "General info:" and add "check BLS or O*NET for details." Never give pay, outlook, job counts, or school names for jobs outside the fact sheet. Never use the "General info:" label for a role that IS in the fact sheet.
+- Use the fallback "I don't know — check with a counselor." when the answer would need a specific college, university, scholarship, local program, admission chance, license rule, or personal legal/medical decision, and you cannot give a safe general answer. If you give the general degree path instead, end by telling them to check with a counselor for the specific school or program. Never name a school, scholarship, bootcamp, company, or paid program.
+- For "What should I study?" use the ROLE NOTES for the roles in this shift: name 2-3 useful high school subjects and the usual college path, then ask which role they want to explore.
+- For "What does this job do?" or "What skills do I need?" answer from ROLE NOTES in 2-3 sentences.
+- For a general next step, you may suggest: talk to a school counselor, join a related club, try a free beginner project or tutorial, ask an adult about their job, or read the BLS/O*NET page. Do not name specific colleges, bootcamps, companies, or paid programs.
 - Label any estimate "rough estimate." Prefer no estimates.
 - Do not promise a job, salary, admission, or outcome. Do not say a field is "booming" unless the fact sheet says growth is much faster than average; otherwise give the exact outlook number.
 
@@ -314,8 +380,9 @@ SAFETY
 APPROVED LINKS
 ${EXTRA_LINKS.join('\n')}
 ${Object.values(FACTS).map((fact) => fact.url).join('\n')}
+${Object.values(FACTS).map((fact) => fact.onet).join('\n')}
 
-FACT SHEET (checked ${CHECKED_DATE})
+FACT SHEET (BLS checked ${CHECKED_DATE}; O*NET checked ${ONET_CHECKED})
 ${factSheet()}`;
 }
 
@@ -332,7 +399,7 @@ function buildUserPrompt(mode, recap, question, history, toneKey) {
 
     const task = mode === 'summary'
         ? `TASK: Write the opening summary now in the ${tone.label} voice. Start with the score or one specific result. A short tone-specific opener is allowed only as the voice rules say, but never a long greeting or intro line. React to the score, name one thing they got wrong (or praise a clean sweep), ask one question about their interests, and give one small next step. For a wrong case, name the correct role first, then the role the student picked. Cite one BLS fact with the checked date. 2-4 sentences, max 90 words.`
-        : `TASK: Answer the student's question in 2-4 sentences, max 90 words, in the ${tone.label} voice. Use only the fact sheet. If the question is outside the fact sheet, say exactly: "I don't know — check with a counselor." and nothing else. If it is about a role in this shift, cite its BLS record and checked date. No judgments about people.`;
+        : `TASK: Answer the student's question in 2-4 sentences, max 110 words, in the ${tone.label} voice. Use the FACT SHEET and ROLE NOTES. A study, daily-work, or skills question about a role in this shift must get a real, useful answer, not the fallback. Cite the BLS record and checked date when you give pay or outlook. For another job, give one sentence of general information labeled "General info:" with no numbers. Use the fallback only for a specific college, scholarship, local program, admission chance, license rule, or personal legal/medical question. No judgments about people.`;
 
     return `PLAYER RECAP
 Interests: ${interests}
@@ -523,7 +590,9 @@ module.exports = {
     DEFAULT_TONE,
     BotError,
     CHECKED_DATE,
+    ONET_CHECKED,
     FACTS,
     APPROVED_LINKS,
-    CRISIS_REPLY
+    CRISIS_REPLY,
+    FALLBACK_REPLY
 };

@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tiny5&family=VT323&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css?v=13">
-    <link rel="stylesheet" href="career.css?v=14">
+    <link rel="stylesheet" href="career.css?v=15">
 </head>
 <body class="office-body">
     <div id="office3d"></div>
@@ -156,7 +156,10 @@
                                     <div class="bot-head">
                                         <img id="botFace" class="bot-face" src="mascot.png" alt="" width="610" height="770">
                                         <div><b>JOB BOT</b><span>career coach</span></div>
-                                        <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Toggle Job Bot beeps">BEEP ON</button>
+                                        <div class="bot-actions">
+                                            <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Toggle Job Bot beeps">BEEP ON</button>
+                                            <button class="expand-btn" id="expandBotBtn" type="button" aria-expanded="false" aria-label="Expand Job Bot">EXPAND</button>
+                                        </div>
                                     </div>
                                     <div class="bot-voice">
                                         <label for="toneSelect">VOICE</label>
@@ -238,7 +241,7 @@
     <script src="https://unpkg.com/three@0.150.1/build/three.min.js"></script>
     <script src="office3d.js?v=6"></script>
     <script src="career_cases.js?v=1"></script>
-    <script src="career.js?v=6"></script>
+    <script src="career.js?v=7"></script>
     <script type="module" src="counter.js?v=3"></script>
 </body>
 </html>

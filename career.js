@@ -152,6 +152,8 @@ const state = {
     tone: 'friendly',
     soundOn: true,
     typing: null,
+    botExpanded: false,
+    botHome: null,
     locked: false,
     paused: false,
     aiBusy: false,
@@ -234,9 +236,50 @@ function setupSound() {
 }
 
 /* ------------------------------------------------------------
+   Full-screen Job Bot
+   The bot card is moved to <body> while expanded so the office
+   screen's CSS scale cannot shrink it, then put back on close.
+   ------------------------------------------------------------ */
+function setBotExpanded(on, restoreFocus) {
+    const card = document.querySelector('.bot-card');
+    const btn = $('expandBotBtn');
+    if (!card || !btn || on === state.botExpanded) return;
+
+    state.botExpanded = on;
+    const shell = $('screenOverlay');
+    if (on) {
+        state.botHome = { parent: card.parentNode, next: card.nextSibling };
+        document.body.appendChild(card);
+        card.classList.add('is-expanded');
+        document.body.classList.add('bot-expanded');
+        if (shell) shell.inert = true;
+        btn.textContent = 'CLOSE';
+        btn.setAttribute('aria-expanded', 'true');
+        btn.setAttribute('aria-label', 'Close full-screen Job Bot');
+    } else {
+        if (shell) shell.inert = false;
+        card.classList.remove('is-expanded');
+        document.body.classList.remove('bot-expanded');
+        if (state.botHome && state.botHome.parent) {
+            state.botHome.parent.insertBefore(card, state.botHome.next);
+        }
+        state.botHome = null;
+        btn.textContent = 'EXPAND';
+        btn.setAttribute('aria-expanded', 'false');
+        btn.setAttribute('aria-label', 'Expand Job Bot');
+    }
+
+    if (restoreFocus !== false) {
+        const target = on ? btn : (state.screen === 'screenSummary' ? btn : null);
+        if (target) target.focus({ preventScroll: true });
+    }
+}
+
+/* ------------------------------------------------------------
    Screens
    ------------------------------------------------------------ */
 function showScreen(id) {
+    if (state.botExpanded) setBotExpanded(false, false);
     document.querySelectorAll('.screen').forEach((screen) => {
         screen.classList.toggle('is-active', screen.id === id);
     });
@@ -918,8 +961,14 @@ function setupEvents() {
     $('againBtn').addEventListener('click', startShift);
     $('crisisBackBtn').addEventListener('click', leaveCrisis);
     $('botMessages').addEventListener('click', finishTyping);
+    $('expandBotBtn').addEventListener('click', () => setBotExpanded(!state.botExpanded));
 
     document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && state.botExpanded) {
+            event.preventDefault();
+            setBotExpanded(false);
+            return;
+        }
         if (event.target && (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA')) return;
 
         if (state.screen === 'screenStart' && (event.key === 'Enter' || event.key === ' ')) {

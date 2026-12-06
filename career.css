@@ -603,7 +603,6 @@ h2 {
 }
 .bot-face.is-talking { animation: botTalk 0.28s ease-in-out infinite; }
 .sound-btn {
-    margin-left: auto;
     padding: 3px 7px;
     background: transparent;
     border: 1px solid var(--line);
@@ -616,6 +615,26 @@ h2 {
 }
 .sound-btn[aria-pressed="false"] { color: var(--muted); border-color: #3a4559; }
 .sound-btn:hover { border-color: var(--blue); color: var(--blue); }
+.bot-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.expand-btn {
+    padding: 3px 7px;
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--amber);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.expand-btn:hover { border-color: var(--amber); background: rgba(255, 176, 0, 0.12); }
+.expand-btn:focus-visible,
+.sound-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
 .bot-voice {
     display: flex;
     align-items: center;
@@ -636,6 +655,135 @@ h2 {
     font-size: 12px;
 }
 .tone-select:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+
+/* Full-screen Job Bot ------------------------------------------- */
+body.bot-expanded { overflow: hidden; }
+
+.bot-card.is-expanded {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    width: auto;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: clamp(14px, 3.5vh, 34px) clamp(14px, 5vw, 48px);
+    display: flex;
+    flex-direction: column;
+    border: 0;
+    background:
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px),
+        radial-gradient(ellipse at 50% 16%, rgba(91, 192, 255, 0.16), transparent 62%),
+        radial-gradient(ellipse at 50% 108%, rgba(255, 176, 0, 0.09), transparent 60%),
+        #070b12;
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+.bot-card.is-expanded .bot-head {
+    position: relative;
+    flex: 0 0 auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    text-align: center;
+    border-bottom-color: rgba(91, 192, 255, 0.35);
+}
+.bot-card.is-expanded .bot-face {
+    width: clamp(140px, 30vh, 300px);
+    filter: drop-shadow(0 0 28px rgba(91, 192, 255, 0.55));
+}
+.bot-card.is-expanded .bot-head b {
+    display: block;
+    font-family: var(--display);
+    font-size: clamp(30px, 5vh, 52px);
+    letter-spacing: 6px;
+    color: var(--blue);
+    text-shadow: 0 0 20px rgba(91, 192, 255, 0.5);
+}
+.bot-card.is-expanded .bot-head span { font-size: 14px; letter-spacing: 3px; }
+.bot-card.is-expanded .bot-actions {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 0;
+}
+.bot-card.is-expanded .expand-btn,
+.bot-card.is-expanded .sound-btn { padding: 6px 10px; font-size: 13px; }
+.bot-card.is-expanded .bot-voice {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto 9px;
+    font-size: 13px;
+}
+.bot-card.is-expanded .tone-select { padding: 5px 8px; font-size: 14px; }
+.bot-card.is-expanded .bot-messages {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 860px;
+    min-height: 0;
+    margin: 0 auto;
+    align-content: start;
+    gap: 10px;
+    padding-right: 4px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--blue) transparent;
+}
+.bot-card.is-expanded .msg {
+    max-width: 88%;
+    font-size: clamp(17px, 2.1vh, 22px);
+}
+.bot-card.is-expanded .thinking {
+    width: 100%;
+    max-width: 860px;
+    margin: 8px auto 0;
+    font-size: 19px;
+}
+.bot-card.is-expanded .ask-row {
+    width: 100%;
+    max-width: 860px;
+    margin: 10px auto 0;
+}
+.bot-card.is-expanded .ask-row .text-input {
+    padding: 10px 12px;
+    font-size: clamp(16px, 2vh, 20px);
+}
+.bot-card.is-expanded .small-btn { padding: 0 18px; font-size: 18px; }
+.bot-card.is-expanded .privacy {
+    width: 100%;
+    max-width: 860px;
+    margin: 6px auto 0;
+    text-align: center;
+}
+.bot-card.is-expanded .suggested {
+    width: 100%;
+    max-width: 860px;
+    margin: 8px auto 0;
+    justify-content: center;
+}
+.bot-card.is-expanded .suggested button {
+    padding: 5px 9px;
+    font-size: 14px;
+}
+
+@media (max-width: 760px) {
+    .bot-card.is-expanded { padding: 12px 12px 18px; }
+    .bot-card.is-expanded .bot-face { width: clamp(130px, 26vh, 220px); }
+    .bot-card.is-expanded .bot-head b { font-size: 30px; letter-spacing: 4px; }
+    .bot-card.is-expanded .bot-head span { font-size: 12px; }
+    .bot-card.is-expanded .expand-btn,
+    .bot-card.is-expanded .sound-btn { padding: 5px 8px; font-size: 12px; }
+    .bot-card.is-expanded .suggested { display: none; }
+}
+
+@media (max-height: 640px) {
+    .bot-card.is-expanded .bot-face { width: 140px; }
+    .bot-card.is-expanded .suggested { display: none; }
+    .bot-card.is-expanded .bot-head { padding-bottom: 6px; margin-bottom: 6px; }
+}
 .bot-messages { display: grid; gap: 10px; min-height: 44px; }
 .msg {
     max-width: 96%;
@@ -1048,7 +1196,9 @@ h2 {
     margin-bottom: 8px;
 }
 .career-crt .bot-face { width: 24px; }
-.career-crt .sound-btn { padding: 2px 5px; font-size: 10px; }
+.career-crt .sound-btn,
+.career-crt .expand-btn { padding: 2px 5px; font-size: 10px; }
+.career-crt .bot-actions { gap: 4px; }
 .career-crt .bot-voice { margin-bottom: 6px; font-size: 10px; }
 .career-crt .tone-select { padding: 2px 4px; font-size: 11px; }
 .career-crt .bot-head b { font-size: 17px; }
